@@ -1,0 +1,277 @@
+/* You can add global styles to this file, and also import other style files */
+
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Thin.ttf')
+    format('truetype');
+  font-weight: 100;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-ThinItalic.ttf')
+    format('truetype');
+  font-weight: 100;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Light.ttf')
+    format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-LightItalic.ttf')
+    format('truetype');
+  font-weight: 300;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Regular.ttf')
+    format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Italic.ttf')
+    format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Medium.ttf')
+    format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-MediumItalic.ttf')
+    format('truetype');
+  font-weight: 500;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Bold.ttf')
+    format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-BoldItalic.ttf')
+    format('truetype');
+  font-weight: 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-Black.ttf')
+    format('truetype');
+  font-weight: 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Roboto';
+  src:
+    local('Roboto'),
+    url('/assets/fonts/Roboto/Roboto-BlackItalic.ttf')
+    format('truetype');
+  font-weight: 900;
+  font-style: italic;
+}
+
+:root {
+  --color-black-0: 0,0,0;
+  --color-black-1: 16,16,16;
+  --color-black-2: 32,32,32;
+  --color-black-3: 48,48,48;
+  --color-black-4: 64,64,64;
+  --color-black-5: 80,80,80;
+
+  --color-white-0: 256,256,256;
+  --color-white-1: 240,240,240;
+  --color-white-2: 224,224,224;
+  --color-white-3: 208,208,208;
+  --color-white-4: 196,196,196;
+  --color-white-5: 180,180,180;
+
+  --color-red: 224,32,32;
+  --color-green: 32,196,32;
+  --color-blue: 0,32,256;
+  --color-cyan: 32,256,256;
+  --color-magenta: 256,32,256;
+  --color-yellow: 256,256,32;
+  --color-orange: 256,160,32;
+
+  --color-hover: 200,100,200;
+  --color-select: 200,180,100;
+}
+
+* {
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: none;
+}
+
+html {
+  font-size: 20px;
+  line-height: 20px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  background-color: rgb(var(--color-black-2));
+  color: rgb(var(--color-white-1));
+  font-family: Roboto, Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+pre {
+  margin: 0;
+  font-family: "Lucida Console";
+  font-size: 18px;
+}
+
+// Generate a series of styles
+@mixin attr-x($name, $fields, $unit: 'px', $count: 100) {
+  @for $index from 0 through $count {
+    $value: $index;
+    .#{$name}-#{$value} {
+      @each $field in $fields {
+        #{$field}: #{$value}#{$unit};
+      }
+    }
+  }
+}
+
+@include attr-x(pad, padding);
+@include attr-x(padh, (padding-left, padding-right));
+@include attr-x(padv, (padding-top, padding-bottom));
+@include attr-x(padl, padding-left);
+@include attr-x(padr, padding-right);
+@include attr-x(padt, padding-top);
+@include attr-x(padb, padding-bottom);
+@include attr-x(marg, margin);
+@include attr-x(margh, (margin-left, margin-right));
+@include attr-x(margv, (margin-top, margin-bottom));
+@include attr-x(margl, margin-left);
+@include attr-x(margr, margin-right);
+@include attr-x(margt, margin-top);
+@include attr-x(margb, margin-bottom);
+@include attr-x(gap, gap);
+
+.fill-w {
+  width: 100%;
+}
+.fill-h {
+  height: 100%;
+}
+
+
+// FLEX
+
+.flex {
+  display: flex;
+  
+  &.wrap {
+    flex-wrap: wrap;
+  }
+  
+  &.grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  
+    &.reverse {
+      flex-direction: row-reverse;
+    }
+  }
+  
+  &.row {
+    flex-direction: row;
+  
+    &.reverse {
+      flex-direction: row-reverse;
+    }
+  }
+  &.col {
+    flex-direction: column;
+  
+    &.reverse {
+      flex-direction: column-reverse;
+    }
+  }
+  &.center {
+    justify-content: center;
+    align-items: center;
+  }
+  &.start {
+    justify-content: flex-start;
+  }
+  &.end {
+    justify-content: flex-end;
+  }
+  &.between {
+    justify-content: space-between;
+  }
+  &.above {
+    align-items: flex-start;
+  }
+  &.below {
+    align-items: flex-end;
+  }
+}
+
+
+// TRANSITIONS
+
+.transition-scale-in {
+  transform-origin: center;
+  scale: 0;
+  opacity: 0;
+  transition:
+    scale 0.3s ease,
+    opacity 0.3s ease
+  ;
+
+  &.scale-in-active {
+    scale: 1;
+    opacity: 1;
+  }
+}

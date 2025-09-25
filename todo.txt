@@ -1,0 +1,328 @@
+Tools:
+- https://benvanik.github.io/WebGL-Inspector/
+- https://www.npmjs.com/package/kimath
+
+Possible engine improvements:
+- look into react compiler:
+  https://react.dev/learn/react-compiler
+  - react scan can help visualize react performance:
+    https://github.com/aidenybai/react-scan
+- look into TSL as a replacement for glsl
+  https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language
+
+
+
+Immediate:
+
+- TODO:
+  - verify lighting prototyping is complete
+  - fix outstanding bugs
+  - begin work on audio
+    - smooth volume
+    - proximity
+
+- bug: stage sprites aren't loading correctly for some reason
+
+- bug: game reloads twice from Tiled stage update
+
+- bug: aura is overwriting proxy sprite when above it
+
+- Determine if GameInterval reclaim is needed
+
+- bug: chakram path is wonky when attack speed is fast enough to have multiple projectiles on screen at once
+  - especially when character is moving
+
+- implement:
+  - debug visualization toggles
+    - colliders
+      - bounds
+      - aabb
+    - sprite pivots
+      - foreground
+      - background
+    - trajectories/rails
+  - lighting
+    - todo:
+      - figure out why the light pass isn't working
+        - investigate postprocessing docs on how to chain composers and pass:
+          https://threejs.org/docs/#examples/en/postprocessing/EffectComposer
+      - investigate deferred rendering techniques and how they handle arbitrary light counts
+        - currently, we can handle 100 lights no problem, but 1000 lights tanks the frame rate
+      - plan:
+        - phase 1: lights:
+          - same pass:
+            - render ambient light and lights with additive blending
+              - figure out how to render light pass as unclamped color
+                - move EffectComposer out of viewport and set from scene
+                  - set composer RenderTarget to Format.RGBA and Type.FLOAT
+            - implement dithering at edges
+              - might need some banding
+            - render sprites with light pass texture applied
+        - phase 2: shadows:
+          - separate renderer
+            - todo: test rendering 1024 full screen textures and see how much that impacts performance
+            - render shadows for each light into shadow map
+            - store shadow map in texture atlas
+            - when rendering lights, use shadow atlas to omit sections of light
+        - phase 3: normals:
+          - generate normals for all sprites
+            - generate pure blue sprites unless a normal map is provided          
+          - lighting with normals
+            - if normal points toward light, illulinate based on angle
+            - if normal points perpendicular or away, no illumination
+            - generated normals should primarily point downward with only edges pointing elsewhere
+              - or, for the sake of baked normal maps, the "vertex" normal should default to 45-60 
+                degrees downward and should be adjusted by the normal map from there
+        - phase 4: dithering
+        - phase 5: emmissive
+        - phase 6: bloom
+      
+    - ambient light
+    - simple point lights
+      - range
+      - intensity/falloff
+    - if we do shadows, they will only cast on the ground, not other objects that cast shadows
+    - emmissive values will not cast light onto other surfaces, merely ignore ambient light
+      - we will need to support emmissive maps and tying those to color maps
+    - option to limit number of shadow casts
+      
+  - refine:
+    - investigate setting InstanceMesh.count and InstancedBufferGeometry.instanceCount below the max count to see if performance can be improved.
+  
+  - audio
+    - options
+      - music
+      - menu sfx
+      - mission sfx
+        - player character sfx
+        - player weapon sfx
+        - enemy character sfx
+        - enemy weapon sfx
+  - sub-stage transitions
+    - transition animation pauses game timers
+    - transition saves the follow states on the stage transitioning from:
+      - enemy
+        - position
+        - health
+        - status
+        - weapon timers
+      - enemy projectiles
+        - position
+        - lifetime
+        - status
+      - player projectiles
+        - position
+        - lifetime
+        - status
+      - possibly player weapon timers
+        - tricky becuse equipment might change/level up between sub stages
+      
+
+
+- ensure stats are working properly
+  - update stats with upgrade values
+- implement upgrade leveling
+- implement stat preview for upgrades
+  - hovering upgrade
+  - leveling upgrade
+- fully wire up upgrades to stats and metadata
+- menu: selection should move highlight when appropriate
+- menu: cancel should move highlight when appropriate
+- stage equipment
+  - show selected stats
+  - compare hovered stats
+- selected stat details
+- stats pane
+  - character select pane
+  - upgrade select pane
+- obsolete prefab folder contents
+  - except sprites?
+
+- test mobile deployment
+  - test windows deployment first
+
+
+- follow up on weapon chakram
+  - early return should speed up attack
+    - amount determines max count
+      - weapon fires faster than amount can cover
+        - account for if ammount ever exceeds attack speed
+
+
+- ui theming
+  - input from Danny:
+    - consider expanding the stats horizontal space
+      - possibility to switch to two pane layout in landscape
+        - naviation buttons would be minimized along the left side of the first pane
+        - would result in dead space on the top or bottom when in portrait, which could be more ideal than not when considering finger range of movement
+  - consider animating overlaying transparent patterns for UI backgrounds
+    - something like Earthbound or Atlas Wept battle backgounds
+  - avoid bounciness
+    - feels too nonserious
+  - inspiration
+    - solid color fading into detail (super metroid lore text transition)
+      - advantage:
+        - current focus is eye catching
+    - expanding and contracting interlocking outline (zero mission save and map stations)
+      - advantage:
+        - outlines don't obscure text (much)
+    - glass, even hologram glass (zero mission save stations)
+      - advantage:
+        - allows background visibility
+        - frees up color palatte
+
+- main menu:
+  - start mission
+    - character/weapon stats
+    - deployment select
+      - location
+        - details
+        - location select
+        - map
+      - character/weapon
+        - enchantment points?
+        - details
+          - unlock button?
+          - character/weapon toggle
+        - character/weapon select
+          - unseen/unused indicator
+      - echantments (permanent unlocks)
+        - enchantment points
+        - details
+          - level meter buttons (automatically (de)allocates enchantment points)
+        - enchantment select
+          - unseen/unused indicator
+      - run modifiers
+        - game speed
+        - story milestones
+        - ascension?
+    - deployment sub pane
+  - options
+    - category select
+      - accessibility
+        - navigate on highlight
+          - "When in landscape orientation, highlighted parent menu items will automatically display sub menus. Otherwise, parent menu item must be selected first."
+        - details on highlight
+          - "If a menu item has additional details to display (e.g. stat breakdowns), the details will display when the menu item is highlighted. Otherwise, menu item must be selected first."
+        - screen shake maximum intensity
+          - off
+            - "Screen shake is disabled completely."
+          - light
+            - "No more than 5 pixels of screen displacement and no screen rotation."
+          - medium
+            - "No more than 5 pixels of screen displacement, but with screen rotation allowed."
+          - heavy (default)
+            - "No limit on screen shake. Strong impacts and cinematics can and will jostle the screen."
+      - graphics
+      - sound
+      - controls
+      - data/privacy
+      - dev
+        - stage persist
+          - all
+          - position
+          - levels
+          - time
+          - kills
+        - stage reset
+          - all
+          - position
+          - levels
+          - time
+          - kills
+    - category specifics
+  - mission logs
+    - game stats
+    - category select
+      - acheivements
+      - bestiary
+      - collectibles
+      - credits
+        - individuals
+          - social media links
+    - tech resources
+      - secrets?
+      - sound lab?
+    - category pane
+      - specific details
+      - specific select
+  - exit game
+
+- stress test
+
+- data/sprite
+- data/stages
+- logic/
+  - processors/
+    - sprite?
+    - character
+    - weapon
+  - state/
+    - stage
+    - character
+      - player
+      - enemies
+    - weapon
+
+- Revamp Menu UI
+  - Handle when level exceeds the cap
+- Consolidate character upgrades for Duration and ProjectileSpeed into Presence
+- Create Stress Test
+  - UI
+    - HUD
+      - FPS
+    - Menu
+      - 10 Enemies
+      - 50 Enemies
+      - 100 Enemies
+      - 200 Enemies
+      - 300 Enemies
+      - 400 Enemies
+      - 500 Enemies
+      - 750 Enemies
+      - 1000 Enemies
+  - Up to 1000 enemies on screen
+  - Few different weapon types for clearing
+    - Bullet spam
+    - Mortar spam
+    - Laser beams
+
+
+- Sprite hit color blink
+- Player
+  - Stats
+    - Accessories
+  - [Collectibles]
+  - Item Levels
+  - Healthbar
+  - Death
+- Enemy
+  - Stats
+  - Collectible Drop
+    - Experience
+    - Chest
+      - Pointer arrow
+    - Temp power ups
+  - IsBoss
+  - Death
+  - Damage Player
+- Dialogs
+  - Death
+  - Level up
+  - Chest
+  - Pause
+    - Character stats
+    - Resume
+    - Options
+    - Main menu
+  - Run end screen
+    - Chart
+    - Unlocks
+    - Main menu
+- Title
+  - Main menu
+    - Options
+  - Character select
+  - Achievements
+  - Permanent upgrades
+  - Quit
